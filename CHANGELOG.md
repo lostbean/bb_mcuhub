@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Register the actuator's `disarm/1` with `BB.Safety`. bb only calls a
+  registered `disarm/1`, so the broadcast disarm was never sent, and from bb
+  0.37 a robot with an unregistered one refuses to arm.
+- Return `:ok` from the actuator's `disarm/1` when the link owner isn't
+  running. The call exits rather than raises, so the best-effort `rescue`
+  never caught it and the robot went to `:error`.
+- Lock bb 0.37. CI covers bb 0.25 and the locked bb 0.37 release.
+
 ## 0.2.0
 
 ### Changed

@@ -89,6 +89,10 @@ defmodule BBMCUHub.BBHub.Actuator do
       # silently-shared slot.
       writer = NodeRegistry.writer!(node_id, port_id)
 
+      # bb only calls a disarm/1 that has been registered, and refuses to arm
+      # while a running component's disarm/1 is unregistered (§05).
+      BB.Safety.register(__MODULE__, robot: bb.robot, path: bb.path)
+
       {:ok,
        %{
          bb: bb,
@@ -131,9 +135,10 @@ defmodule BBMCUHub.BBHub.Actuator do
   def disarm(_opts) do
     LinkOwner.send_disarm()
     :ok
-  rescue
-    # best-effort: if the link owner is unavailable the floor still backstops
-    _ -> :ok
+  catch
+    # best-effort: if the link owner is unavailable the floor still backstops.
+    # A call to a link owner that isn't running exits rather than raises.
+    _kind, _reason -> :ok
   end
 
   @doc """
